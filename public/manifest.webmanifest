@@ -1,0 +1,26 @@
+{
+  "name": "ATELIER NAM — AI Stylist & Tủ Đồ Thông Minh",
+  "short_name": "ATELIER NAM",
+  "description": "Stylist cá nhân phối đồ thời trang nam 4 mùa, người mẫu chân thực, tủ đồ ảnh & đồng bộ đám mây.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F6F3",
+  "theme_color": "#F7F6F3",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
