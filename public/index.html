@@ -1250,6 +1250,125 @@
       .stage-actions-v3 #btnGenerate { grid-column: 1 / -1; }
       .toast { bottom: calc(82px + env(safe-area-inset-bottom)); }
     }
+
+    /* === v3.2 Anchor Item ("Phối từ 1 món đồ có sẵn") === */
+    .anchor-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .anchor-trigger-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+    .anchor-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #FAF8F2 0%, #F1EFE8 100%);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius-md);
+    }
+    .anchor-banner.show { display: flex; }
+
+    .anchor-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .anchor-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #FFF;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .anchor-thumb img { width: 100%; height: 100%; object-fit: contain; }
+
+    .item-card.anchor-card {
+      border: 1.5px solid var(--accent);
+      background: #FCFBF7;
+    }
+    .anchor-star-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--accent);
+      color: #F7E8C3;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .anchor-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .anchor-pick-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .anchor-pick-card:hover { border-color: var(--accent); background: var(--surface-soft); }
+    .anchor-pick-card.selected {
+      border: 2px solid var(--accent);
+      background: #FAF9F4;
+      box-shadow: 0 2px 10px rgba(24,24,23,0.08);
+    }
+    .anchor-pick-thumb {
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      background: var(--surface-warm);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .anchor-pick-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .anchor-pick-name {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .advice-box.trend {
+      grid-column: 1 / -1;
+      background: #F4F6F4;
+      border-color: #D2DDD5;
+    }
   </style>
 </head>
 <body>
@@ -1334,15 +1453,37 @@
 
         <div class="source-bar">
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="anchor-trigger-btn" id="btnOpenAnchorModal">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              <span>Phối từ 1 món đồ</span>
+            </button>
             <button type="button" class="switch-btn" id="btnToggleSource">
               <span class="switch-dot"></span>
               <span id="sourceBtnLabel">Đang dùng: Kho Stylist chuẩn</span>
             </button>
-            <button type="button" class="link-btn" id="btnGoWardrobe">Thêm ảnh quần áo của tôi</button>
+            <button type="button" class="link-btn" id="btnGoWardrobe">Thêm ảnh tủ đồ</button>
           </div>
           <div style="font-size: 12px; color: var(--ink-muted);" id="lockSummaryText">
             Khóa món đồ ưng ý để giữ nguyên khi đổi phần còn lại
           </div>
+        </div>
+      </div>
+
+      <!-- Active Anchor Item Banner -->
+      <div class="anchor-banner" id="anchorBanner">
+        <div class="anchor-banner-left">
+          <div class="anchor-thumb" id="anchorBannerThumb"></div>
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="anchor-star-badge">★ Món trung tâm</span>
+              <span style="font-size:11.5px; color:var(--ink-muted);" id="anchorBannerSeasonNote">Phối 3 món còn lại theo thời điểm hiện tại</span>
+            </div>
+            <div style="font-size:14.5px; font-weight:700; margin-top:2px;" id="anchorBannerName">—</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnChangeAnchor">Đổi món trung tâm</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnClearAnchor">Thoát chế độ 1 món</button>
         </div>
       </div>
 
@@ -1459,6 +1600,11 @@
               <div class="advice-box full">
                 <div class="advice-label">Quy tắc phối màu (Tối đa 3 màu)</div>
                 <div class="advice-text" id="adviceColor"></div>
+              </div>
+
+              <div class="advice-box trend" id="adviceTrendBox">
+                <div class="advice-label">Xu hướng mặc thực tế &amp; Điểm nhấn theo thời điểm hiện tại</div>
+                <div class="advice-text" id="adviceTrend"></div>
               </div>
 
               <div class="advice-box missing" id="adviceMissingBox">
@@ -1725,6 +1871,74 @@
         <div style="display:flex; justify-content:center; gap:10px;">
           <button type="button" class="btn btn-primary" id="btnCaptureSnap">Chụp ảnh ngay</button>
           <button type="button" class="btn btn-secondary" id="btnCloseCamera2">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PHỐI TỪ 1 MÓN ĐỒ CÓ SẴN -->
+  <div class="modal-backdrop" id="modalAnchorPicker">
+    <div class="modal-box" style="max-width:620px;">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">Phối từ 1 món đồ có sẵn</h3>
+          <div style="font-size:12px; color:var(--ink-muted); margin-top:2px;">Chọn hoặc chụp 1 món đồ — Stylist sẽ phối 3 món còn lại hợp mùa, thời tiết &amp; xu hướng hiện tại</div>
+        </div>
+        <button type="button" class="close-btn" data-close-modal="modalAnchorPicker">&times;</button>
+      </div>
+
+      <div class="form-grid">
+        <!-- Quick Photo / Camera Capture for 1 item -->
+        <div class="sync-section-card" style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div style="font-size:12.5px; color:var(--ink-secondary); max-width:300px;">
+            <strong>Chưa có món này trong tủ?</strong> Chụp hoặc tải ảnh 1 món ngay để Stylist phân tích và phối đồ luôn.
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnAnchorCamera">Chụp ảnh 1 món</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnAnchorUpload">Tải ảnh 1 món</button>
+            <input type="file" id="fileInputAnchorSingle" accept="image/*" style="display:none;" />
+          </div>
+        </div>
+
+        <!-- Style & Occasion for Anchor Styling -->
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="anchorStyleSelect">Phong cách mong muốn</label>
+            <select id="anchorStyleSelect" class="field-select">
+              <option value="minimalist">Minimalist (Tối giản tinh tế)</option>
+              <option value="smart-casual">Smart Casual (Lịch lãm linh hoạt)</option>
+              <option value="streetwear">Streetwear (Trẻ trung năng động)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="anchorOccasionSelect">Dịp mặc</label>
+            <select id="anchorOccasionSelect" class="field-select">
+              <option value="di-lam">Đi làm</option>
+              <option value="di-choi">Đi chơi / Dạo phố</option>
+              <option value="the-thao">Thể thao</option>
+              <option value="su-kien">Sự kiện / Hẹn hò</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Filter & Pick from Wardrobe (or Quick Staples if empty) -->
+        <div>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <span class="field-label" style="margin-bottom:0;" id="anchorPickerSourceTitle">Chọn 1 món từ Tủ đồ của bạn</span>
+            <div class="pill-group" id="anchorCatFilter">
+              <button type="button" class="pill-btn active" data-acat="all" style="padding:4px 10px; font-size:11.5px;">Tất cả</button>
+              <button type="button" class="pill-btn" data-acat="top" style="padding:4px 10px; font-size:11.5px;">Áo</button>
+              <button type="button" class="pill-btn" data-acat="bottom" style="padding:4px 10px; font-size:11.5px;">Quần</button>
+              <button type="button" class="pill-btn" data-acat="shoes" style="padding:4px 10px; font-size:11.5px;">Giày</button>
+              <button type="button" class="pill-btn" data-acat="accessory" style="padding:4px 10px; font-size:11.5px;">Phụ kiện</button>
+            </div>
+          </div>
+          <div class="anchor-picker-grid" id="anchorPickerGrid"></div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+          <span style="font-size:12px; color:var(--ink-muted);" id="anchorCurrentSeasonHint"></span>
+          <button type="button" class="btn btn-primary" id="btnConfirmAnchorStyle">Phối 3 món còn lại ngay</button>
         </div>
       </div>
     </div>
@@ -2014,6 +2228,8 @@
           visionModel: 'gemini-3.8-flash',
           imageModel: 'gemini-nano-banana-2.1'
         },
+        anchorItem: null,
+        anchorUploadMode: false,
         editingItemId: null,
         editingDraftPhoto: null
       };
@@ -2493,9 +2709,11 @@ Ensure natural fabric drape, realistic wrinkles, true-to-life colors, crisp COS/
         const scoreText = score >= 9.2 ? 'Xuất sắc · Chuẩn Stylist' : score >= 8.4 ? 'Rất hài hòa' : 'Ổn định · Có thể tinh chỉnh';
 
         const ownCount = items.filter(i => i.fromWardrobe).length;
-        const greeting = ownCount > 0
-          ? `Đã phối ${ownCount}/4 món từ tủ đồ ảnh của bạn theo hướng ${styleLbl} cho dịp ${occLbl.toLowerCase()} (${sInfo.label}).`
-          : `Set đồ ${styleLbl} chuẩn mực cho dịp ${occLbl.toLowerCase()} trong ${sInfo.label}.`;
+        const greeting = state.anchorItem
+          ? `Stylist đã lấy "${state.anchorItem.item.name}" làm món trung tâm và chọn 3 món còn lại hài hòa nhất theo phong cách ${styleLbl} (${sInfo.label}).`
+          : ownCount > 0
+            ? `Đã phối ${ownCount}/4 món từ tủ đồ ảnh của bạn theo hướng ${styleLbl} cho dịp ${occLbl.toLowerCase()} (${sInfo.label}).`
+            : `Set đồ ${styleLbl} chuẩn mực cho dịp ${occLbl.toLowerCase()} trong ${sInfo.label}.`;
 
         // How to wear tips
         const tips = [];
@@ -2573,7 +2791,22 @@ Ensure natural fabric drape, realistic wrinkles, true-to-life colors, crisp COS/
             : 'Tủ đồ của bạn đã có nền tảng rất đầy đủ cho cả 4 mùa! Hãy thử bật chế độ "Tủ đồ của tôi" và bấm Mặc thử AI để khám phá thêm các biến thể mới.';
         }
 
-        return { score, scoreText, greeting, tips, seasonText, materialText, colorText, missingText, uniqueColors };
+        const nowMonth = new Date().getMonth() + 1;
+        const realSeason = getCurrentRealSeason();
+        const trendByStyle = {
+          minimalist: 'Xu hướng Quiet Luxury & Clean Fit đang lên ngôi: ưu tiên phom dáng suông gọn, bề mặt vải mịn tự nhiên và bảng màu trung tính không logo rườm rà.',
+          'smart-casual': 'Xu hướng Soft Tailoring hiện đại: kết hợp đồ lịch sự (quần âu xếp ly, sơ mi/blazer) với món thoải mái (áo thun/sneaker da/loafer mềm) để dễ ứng dụng cả ngày.',
+          streetwear: 'Xu hướng Urban Relaxed: cân bằng tỷ lệ giữa phom rộng thoải mái và chi tiết gọn ở cổ chân/phụ kiện, ưu tiên sắc độ trầm trung tính kèm 1 điểm nhấn.'
+        };
+        const anchorReason = state.anchorItem
+          ? `Vì "${state.anchorItem.item.name}" (${COLORS[state.anchorItem.item.color]?.name || state.anchorItem.item.color}) là tâm điểm, 3 món đi kèm được tiết chế về màu sắc (${uniqueColors.length}/3 màu) để tôn bật món đồ chính mà không gây rối mắt. `
+          : '';
+        const timeContext = state.weather
+          ? `Đang tối ưu theo thời tiết thực tế hôm nay tại ${state.weather.city} (${state.weather.temp}°C). `
+          : `Thời điểm thực tế hiện tại là tháng ${nowMonth} (Mùa ${SEASONS.find(s => s.id === realSeason).label}). `;
+        const trendText = `${anchorReason}${timeContext}${trendByStyle[style]}`;
+
+        return { score, scoreText, greeting, tips, seasonText, materialText, colorText, missingText, trendText, uniqueColors };
       }
 
       // =========================================================================
@@ -2686,10 +2919,11 @@ Ensure natural fabric drape, realistic wrinkles, true-to-life colors, crisp COS/
           if (item.fromWardrobe) badgeHtml = `<span class="meta-chip own">Tủ đồ của tôi</span>`;
           else if (item.suggestedSupplement) badgeHtml = `<span class="meta-chip extra">Stylist gợi ý thêm</span>`;
 
+          const isAnchor = state.anchorItem && state.anchorItem.category === cat.key && state.anchorItem.item.id === item.id;
           return `
-            <article class="card item-card ${isLocked ? 'locked' : ''}" data-cat="${cat.key}">
+            <article class="card item-card ${isLocked ? 'locked' : ''} ${isAnchor ? 'anchor-card' : ''}" data-cat="${cat.key}">
               <div class="item-card-top">
-                <span class="item-cat">${cat.label}</span>
+                <span class="item-cat">${cat.label} ${isAnchor ? '<span class="anchor-star-badge" style="margin-left:5px;">★ Món trung tâm</span>' : ''}</span>
                 <div class="item-tools">
                   <button type="button" class="icon-btn ${isLocked ? 'locked' : ''}" data-action="lock" data-cat="${cat.key}">
                     ${isLocked ? 'Đã khóa' : 'Khóa'}
@@ -2746,7 +2980,9 @@ Ensure natural fabric drape, realistic wrinkles, true-to-life colors, crisp COS/
         document.getElementById('adviceSeason').textContent = adv.seasonText;
         document.getElementById('adviceMaterial').textContent = adv.materialText;
         document.getElementById('adviceColor').textContent = adv.colorText;
+        document.getElementById('adviceTrend').textContent = adv.trendText;
         document.getElementById('adviceMissing').textContent = adv.missingText;
+        renderAnchorBanner();
 
         const uCount = adv.uniqueColors.length;
         document.getElementById('paletteRuleBadge').textContent = uCount <= 3 ? `${uCount}/3 màu · Chuẩn hài hòa` : `${uCount} màu · Nên giản lược`;
@@ -2819,6 +3055,7 @@ Ensure natural fabric drape, realistic wrinkles, true-to-life colors, crisp COS/
                     <option value="washing" ${item.status === 'washing' ? 'selected' : ''}>Đang giặt</option>
                   </select>
                   <div style="display:flex; gap:4px;">
+                    <button type="button" class="icon-btn" style="background:var(--accent); color:#FFF; border-color:var(--accent);" data-wanchor="${item.id}" title="Lấy món này làm trung tâm và phối 3 món còn lại">Phối đồ</button>
                     <button type="button" class="icon-btn" data-wedit="${item.id}">Sửa</button>
                     <button type="button" class="icon-btn" data-wdel="${item.id}">Xóa</button>
                   </div>
@@ -2836,6 +3073,13 @@ Ensure natural fabric drape, realistic wrinkles, true-to-life colors, crisp COS/
             await dbPut('wardrobe', it);
             renderWardrobeGrid();
             renderFilters();
+          });
+        });
+
+        container.querySelectorAll('button[data-wanchor]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = state.wardrobe.find(x => x.id === btn.getAttribute('data-wanchor'));
+            if (it) applyAnchorItem(it);
           });
         });
 
@@ -2924,7 +3168,15 @@ Ensure natural fabric drape, realistic wrinkles, true-to-life colors, crisp COS/
         renderWardrobeGrid();
         renderFilters();
 
-        if (addedCount === 1 && lastAddedId) {
+        if (addedCount === 1 && lastAddedId && state.anchorUploadMode) {
+          state.anchorUploadMode = false;
+          const addedItem = state.wardrobe.find(w => w.id === lastAddedId);
+          closeModal('modalAnchorPicker');
+          if (addedItem) {
+            await applyAnchorItem(addedItem);
+            showToast(`Đã nhận diện "${addedItem.name}" và phối trọn bộ 3 món còn lại!`);
+          }
+        } else if (addedCount === 1 && lastAddedId) {
           openEditItemModal(lastAddedId);
           showToast('Đã phân tích ảnh xong! Bạn có thể kiểm tra lại thông tin trước khi đóng.');
         } else if (addedCount > 1) {
@@ -3928,7 +4180,183 @@ Ensure natural fabric drape, realistic wrinkles, true-to-life colors, crisp COS/
         }
       }
 
-      init().then(() => initV3Enhancements());
+
+      // =========================================================================
+      // 16. STYLE FROM 1 ANCHOR ITEM ("PHỐI TỪ 1 MÓN ĐỒ CÓ SẴN")
+      // =========================================================================
+      let anchorModalCat = 'all';
+      let selectedAnchorCandidate = null;
+
+      function getCurrentRealSeason() {
+        const m = new Date().getMonth() + 1;
+        if (m >= 2 && m <= 4) return 'xuan';
+        if (m >= 5 && m <= 7) return 'ha';
+        if (m >= 8 && m <= 10) return 'thu';
+        return 'dong';
+      }
+
+      function renderAnchorBanner() {
+        const banner = document.getElementById('anchorBanner');
+        if (!state.anchorItem) {
+          banner.classList.remove('show');
+          return;
+        }
+        const it = state.anchorItem.item;
+        const catLbl = CATEGORIES.find(c => c.key === state.anchorItem.category)?.label || '';
+        const cObj = COLORS[it.color] || { name: it.color, hex: '#CCC' };
+        document.getElementById('anchorBannerThumb').innerHTML = it.photo
+          ? `<img src="${it.photo}" alt="${escapeHtml(it.name)}" />`
+          : miniGarmentSvg(state.anchorItem.category, cObj.hex);
+        document.getElementById('anchorBannerName').textContent = `${catLbl}: ${it.name} (${cObj.name})`;
+        const nowM = new Date().getMonth() + 1;
+        document.getElementById('anchorBannerSeasonNote').textContent = state.weather
+          ? `Phối theo thời tiết thực tế ${state.weather.temp}°C tại ${state.weather.city}`
+          : `Tự tối ưu theo thời điểm tháng ${nowM} · Mùa ${SEASONS.find(s => s.id === state.filters.season).label}`;
+        banner.classList.add('show');
+      }
+
+      function getAnchorPickerCandidates() {
+        const usableOwn = state.wardrobe.filter(i => i.status !== 'washing');
+        const hasOwn = usableOwn.length > 0;
+        document.getElementById('anchorPickerSourceTitle').textContent = hasOwn
+          ? `Chọn 1 món từ Tủ đồ của bạn (${usableOwn.length} món)`
+          : 'Tủ đồ chưa có ảnh — Chọn nhanh 1 món phổ biến bên dưới (hoặc chụp ảnh ngay)';
+
+        const sourceList = hasOwn
+          ? usableOwn
+          : [
+              { ...CATALOG.top[7], category: 'top' },
+              { ...CATALOG.top[0], category: 'top' },
+              { ...CATALOG.top[14], category: 'top' },
+              { ...CATALOG.top[12], category: 'top' },
+              { ...CATALOG.bottom[0], category: 'bottom' },
+              { ...CATALOG.bottom[2], category: 'bottom' },
+              { ...CATALOG.bottom[4], category: 'bottom' },
+              { ...CATALOG.shoes[0], category: 'shoes' },
+              { ...CATALOG.shoes[3], category: 'shoes' }
+            ];
+
+        return anchorModalCat === 'all'
+          ? sourceList
+          : sourceList.filter(i => i.category === anchorModalCat);
+      }
+
+      function renderAnchorPickerGrid() {
+        const grid = document.getElementById('anchorPickerGrid');
+        const list = getAnchorPickerCandidates();
+        if (!list.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--ink-muted); font-size:13px;">Chưa có món nào trong nhóm này.</div>`;
+          return;
+        }
+        if (!selectedAnchorCandidate || !list.some(i => i.id === selectedAnchorCandidate.id)) {
+          selectedAnchorCandidate = list[0];
+        }
+        grid.innerHTML = list.map(item => {
+          const cObj = COLORS[item.color] || { name: item.color, hex: '#CCC' };
+          const isSel = selectedAnchorCandidate && selectedAnchorCandidate.id === item.id;
+          const thumb = item.photo ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" />` : miniGarmentSvg(item.category, cObj.hex);
+          return `
+            <div class="anchor-pick-card ${isSel ? 'selected' : ''}" data-pick-id="${item.id}">
+              <div class="anchor-pick-thumb">${thumb}</div>
+              <div class="anchor-pick-name">${escapeHtml(item.name)}</div>
+              <span class="meta-chip" style="font-size:10.5px;"><span class="swatch-dot" style="background:${cObj.hex}; width:8px; height:8px;"></span>${cObj.name}</span>
+            </div>`;
+        }).join('');
+
+        grid.querySelectorAll('.anchor-pick-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const id = card.getAttribute('data-pick-id');
+            selectedAnchorCandidate = list.find(x => x.id === id) || null;
+            renderAnchorPickerGrid();
+          });
+        });
+      }
+
+      function openAnchorPickerModal() {
+        document.getElementById('anchorStyleSelect').value = state.filters.style;
+        document.getElementById('anchorOccasionSelect').value = state.filters.occasion;
+        const realSeason = state.weather ? state.weather.autoSeason : getCurrentRealSeason();
+        const sLbl = SEASONS.find(s => s.id === realSeason).label;
+        document.getElementById('anchorCurrentSeasonHint').textContent = state.weather
+          ? `Thời tiết hiện tại: ${state.weather.temp}°C (${state.weather.city}) → Mùa ${sLbl}`
+          : `Tự động chọn theo lịch thực tế: Tháng ${new Date().getMonth() + 1} (Mùa ${sLbl})`;
+        renderAnchorPickerGrid();
+        openModal('modalAnchorPicker');
+      }
+
+      async function applyAnchorItem(item, customStyle, customOccasion) {
+        const cat = item.category || 'top';
+        const realSeason = state.weather ? state.weather.autoSeason : getCurrentRealSeason();
+
+        state.filters.season = realSeason;
+        if (customStyle) state.filters.style = customStyle;
+        if (customOccasion) state.filters.occasion = customOccasion;
+
+        // Lock ONLY the anchor category and unlock the other 3 so Stylist builds around it
+        state.anchorItem = { category: cat, item: { ...item, category: cat } };
+        state.locked = { top: false, bottom: false, shoes: false, accessory: false };
+        state.locked[cat] = true;
+        state.currentOutfit[cat] = { ...item, category: cat };
+
+        switchTab('studio');
+        renderFilters();
+        await generateOutfit({ onlyCategory: null, recordHistory: true });
+        showToast(`Stylist đã phối 3 món còn lại xoay quanh "${item.name}"!`);
+      }
+
+      function initAnchorFeature() {
+        // Default season on fresh load to current real calendar season!
+        state.filters.season = getCurrentRealSeason();
+        renderFilters();
+
+        document.getElementById('btnOpenAnchorModal').addEventListener('click', openAnchorPickerModal);
+        document.getElementById('btnChangeAnchor').addEventListener('click', openAnchorPickerModal);
+        document.getElementById('btnClearAnchor').addEventListener('click', () => {
+          state.anchorItem = null;
+          state.locked = { top: false, bottom: false, shoes: false, accessory: false };
+          renderStudio();
+          showToast('Đã thoát chế độ phối từ 1 món đồ.');
+        });
+
+        document.querySelectorAll('#anchorCatFilter .pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            anchorModalCat = btn.getAttribute('data-acat');
+            document.querySelectorAll('#anchorCatFilter .pill-btn').forEach(x => x.classList.toggle('active', x === btn));
+            renderAnchorPickerGrid();
+          });
+        });
+
+        document.getElementById('btnConfirmAnchorStyle').addEventListener('click', async () => {
+          if (!selectedAnchorCandidate) return showToast('Hãy chọn 1 món đồ trước nhé!');
+          const st = document.getElementById('anchorStyleSelect').value;
+          const oc = document.getElementById('anchorOccasionSelect').value;
+          closeModal('modalAnchorPicker');
+          await applyAnchorItem(selectedAnchorCandidate, st, oc);
+        });
+
+        document.getElementById('btnAnchorUpload').addEventListener('click', () => {
+          state.anchorUploadMode = true;
+          state.filters.style = document.getElementById('anchorStyleSelect').value;
+          state.filters.occasion = document.getElementById('anchorOccasionSelect').value;
+          document.getElementById('fileInputAnchorSingle').click();
+        });
+
+        document.getElementById('fileInputAnchorSingle').addEventListener('change', (e) => {
+          if (e.target.files?.length) handleUploadedFiles([e.target.files[0]]);
+          e.target.value = '';
+        });
+
+        document.getElementById('btnAnchorCamera').addEventListener('click', () => {
+          state.anchorUploadMode = true;
+          state.filters.style = document.getElementById('anchorStyleSelect').value;
+          state.filters.occasion = document.getElementById('anchorOccasionSelect').value;
+          closeModal('modalAnchorPicker');
+          openCameraModal();
+        });
+      }
+
+      init().then(() => { initV3Enhancements(); initAnchorFeature(); });
+
     })();
   </script>
 </body>
